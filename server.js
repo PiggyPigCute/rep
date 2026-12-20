@@ -12,14 +12,14 @@ const listGens = db.prepare('SELECT * FROM gens ORDER BY id DESC');
 const getGens = db.prepare('SELECT * FROM gens WHERE id = ?');
 const insertQqun = db.prepare('INSERT INTO gens (pseudo, prenom, nom, tel, mail, discord, insta, anniv, ville, travail, plus) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
 const deleteQqun = db.prepare('DELETE FROM gens WHERE id = ?');
-const listGensSearch = db.prepare('SELECT * FROM gens WHERE pseudo LIKE \'%?%\' OR prenom LIKE \'%?%\' OR nom LIKE \'%?%\' OR discord LIKE \'%?%\'')
+const listGensSearch = db.prepare('SELECT * FROM gens WHERE pseudo LIKE @q OR prenom LIKE @q OR nom LIKE @q OR discord LIKE @q ORDER BY id DESC');
 
 app.get('/api/gens', (req, res) => {
-  const search = req.search;
+  const search = req.body;
   if (!search) {
     res.json(listGens.all());
   } else {
-    res.json(listGensSearch.get(search))
+    res.json(listGensSearch.all({ q: `%${search}%` }));
   }
 });
 

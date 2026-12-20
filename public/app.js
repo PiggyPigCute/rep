@@ -3,7 +3,7 @@ const list = document.getElementById('list');
 const errorBox = document.getElementById('error');
 const searchInput = document.getElementById('searchInput')
 
-let search = "";
+var search = "";
 
 // fait une requête vers une fonciton de ../server.js
 async function api(url, options) {
@@ -27,7 +27,7 @@ async function attempt(action) {
 
 // met à jour la liste
 async function refresh() {
-  const gens = await api('/api/gens', {method:'GET', search:search});
+  const gens = await api('/api/gens', {method:'GET', body:search});
   list.replaceChildren(...gens.map((qqun) => {
     const li = document.createElement('li');
 
