@@ -27,7 +27,7 @@ async function attempt(action) {
 
 // met à jour la liste
 async function refresh() {
-  const gens = await api('/api/gens', {method:'GET', body:search});
+  const gens = await api('/api/gens?search=' + encodeURIComponent(search));
   list.replaceChildren(...gens.map((qqun) => {
     const li = document.createElement('li');
 

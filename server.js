@@ -15,7 +15,7 @@ const deleteQqun = db.prepare('DELETE FROM gens WHERE id = ?');
 const listGensSearch = db.prepare('SELECT * FROM gens WHERE pseudo LIKE @q OR prenom LIKE @q OR nom LIKE @q OR discord LIKE @q ORDER BY id DESC');
 
 app.get('/api/gens', (req, res) => {
-  const search = req.body;
+  const search = req.query.search;
   if (!search) {
     res.json(listGens.all());
   } else {
