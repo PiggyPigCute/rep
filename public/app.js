@@ -1,0 +1,65 @@
+const form = document.getElementById('form');
+const list = document.getElementById('list');
+const errorBox = document.getElementById('error');
+
+// fait une requête vers une fonciton de ../server.js
+async function api(url, options) {
+  const res = await fetch(url, options);
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    throw new Error(body.error || `Erreur ${res.status}`);
+  }
+  return res.status === 204 ? null : res.json();
+}
+
+// try action() except erreur
+async function attempt(action) {
+  errorBox.textContent = '';
+  try {
+    await action();
+  } catch (err) {
+    errorBox.textContent = err.message;
+  }
+}
+
+// met à jour la liste
+async function refresh() {
+  const gens = await api('/api/gens');
+  list.replaceChildren(...gens.map((qqun) => {
+    const li = document.createElement('li');
+
+    li.textContent = qqun.pseudo + " : " + [
+      "pseudo", "prenom", "nom", "tel", "mail", "discord", "insta", "anniv", "ville", "travail", "plus"
+    ].filter((champs) => (
+      qqun[champs] !== null
+    )).map((champs) => (
+      champs + " = " + qqun[champs]
+    )).join(", ");
+
+    const button = document.createElement('button');
+    button.textContent = 'Supprimer';
+    button.addEventListener('click', () => attempt(async () => {
+      await api(`/api/gens/${qqun.id}`, { method: 'DELETE' });
+      await refresh();
+    }));
+
+    li.append(button);
+    return li;
+  }));
+}
+
+// action du clique sur "Ajouter"
+form.addEventListener('submit', (event) => {
+  event.preventDefault();
+  attempt(async () => {
+    await api('/api/gens', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(Object.fromEntries(new FormData(form))),
+    });
+    form.reset();
+    await refresh();
+  });
+});
+
+attempt(refresh);

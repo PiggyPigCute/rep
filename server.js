@@ -1,0 +1,51 @@
+const express = require('express');
+const path = require('path');
+const db = require('./db');
+
+const app = express();
+
+app.use(express.json());
+app.use(express.static(path.join(__dirname, 'public')));
+
+
+const listGens = db.prepare('SELECT * FROM gens ORDER BY id DESC');
+const getGens = db.prepare('SELECT * FROM gens WHERE id = ?');
+const insertQqun = db.prepare('INSERT INTO gens (pseudo, prenom, nom, tel, mail, discord, insta, anniv, ville, travail, plus) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+const deleteQqun = db.prepare('DELETE FROM gens WHERE id = ?');
+
+app.get('/api/gens', (req, res) => {
+  res.json(listGens.all());
+});
+
+app.post('/api/gens', (req, res) => {
+  const { pseudo, prenom = null, nom = null, tel = null, mail = null, discord = null, insta = null, anniv = null, ville = null, travail = null, plus = null } = req.body;
+  if (
+       typeof pseudo !== 'string'
+    || !pseudo.trim()
+    || typeof prenom  !== 'string' && prenom  !== null
+    || typeof nom     !== 'string' && nom     !== null
+    || typeof tel     !== 'string' && tel     !== null
+    || typeof mail    !== 'string' && mail    !== null
+    || typeof discord !== 'string' && discord !== null
+    || typeof insta   !== 'string' && insta   !== null
+    || typeof anniv   !== 'string' && anniv   !== null
+    || typeof ville   !== 'string' && ville   !== null
+    || typeof travail !== 'string' && travail !== null
+    || typeof plus    !== 'string' && plus    !== null
+  ) {
+    return res.status(400).json({ error: 'Pseudo manquant, ou un des champs non string' });
+  }
+  const result = insertQqun.run(pseudo.trim(), prenom?.trim() || null, nom?.trim() || null, tel?.trim() || null, mail?.trim() || null, discord?.trim() || null, insta?.trim() || null, anniv?.trim() || null, ville?.trim() || null, travail?.trim() || null, plus?.trim() || null);
+  res.status(201).json(getGens.get(result.lastInsertRowid));
+});
+
+app.delete('/api/gens/:id', (req, res) => {
+  const result = deleteQqun.run(req.params.id);
+  if (result.changes === 0) return res.status(404).json({ error: 'J\'connais pas' });
+  res.status(204).end();
+});
+
+const PORT = process.env.PORT || 3011;
+app.listen(PORT, () => {
+  console.log(`rep lancé sur http://localhost:${PORT}`);
+});
