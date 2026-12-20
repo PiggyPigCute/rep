@@ -1,6 +1,9 @@
 const form = document.getElementById('form');
 const list = document.getElementById('list');
 const errorBox = document.getElementById('error');
+const searchInput = document.getElementById('searchInput')
+
+let search = "";
 
 // fait une requête vers une fonciton de ../server.js
 async function api(url, options) {
@@ -24,7 +27,7 @@ async function attempt(action) {
 
 // met à jour la liste
 async function refresh() {
-  const gens = await api('/api/gens');
+  const gens = await api('/api/gens', {method:'GET', search:search});
   list.replaceChildren(...gens.map((qqun) => {
     const li = document.createElement('li');
 
@@ -61,5 +64,26 @@ form.addEventListener('submit', (event) => {
     await refresh();
   });
 });
+
+// recherche avec la barre de recherche
+function typingInSeachInput() {
+  attempt(async () => {
+    search = searchInput.value.trim().toLowerCase();
+    await refresh();
+  })
+}
+searchInput.addEventListener('input', typingInSeachInput);
+
+
+
+function applySearch() {
+  const q = searchInput.value.trim().toLowerCase();
+  if (!q) return render(entries);
+  const ranked = entries
+    .map(entry => ({ entry, rank: matchRank(entry, q) }))
+    .filter(r => r.rank !== -1)
+    .sort((a, b) => a.rank - b.rank);
+  render(ranked.map(r => r.entry));
+}
 
 attempt(refresh);
