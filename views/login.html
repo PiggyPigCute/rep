@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Répertoire - Connexion</title>
+</head>
+<body>
+  <h1>Répertoire de Piggy</h1>
+
+  <form method="post" action="/login">
+    <input type="password" name="password" placeholder="Mot de passe" aria-label="Mot de passe" autocomplete="current-password" required autofocus>
+    <button>Se connecter</button>
+  </form>
+  <p role="alert">{{erreur}}</p>
+</body>
+</html>

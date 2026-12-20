@@ -1,9 +1,14 @@
 const express = require('express');
 const path = require('path');
 const db = require('./db');
+const auth = require('./auth');
 
 const app = express();
 
+// nginx tourne sur la même machine : on lui fait confiance pour l'IP et le https
+app.set('trust proxy', 'loopback');
+
+app.use(auth); // doit rester avant tout ce qui est à protéger
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 

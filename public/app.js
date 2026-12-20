@@ -8,6 +8,7 @@ var search = "";
 // fait une requête vers une fonciton de ../server.js
 async function api(url, options) {
   const res = await fetch(url, options);
+  if (res.status === 401) location.href = '/login'; // session expirée
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
     throw new Error(body.error || `Erreur ${res.status}`);
