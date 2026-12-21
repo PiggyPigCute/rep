@@ -18,6 +18,9 @@ const getGens = db.prepare('SELECT * FROM gens WHERE id = ?');
 const insertQqun = db.prepare('INSERT INTO gens (pseudo, prenom, nom, tel, mail, discord, insta, anniv, ville, travail, plus) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
 const deleteQqun = db.prepare('DELETE FROM gens WHERE id = ?');
 const listGensSearch = db.prepare('SELECT * FROM gens WHERE pseudo LIKE @q OR prenom LIKE @q OR nom LIKE @q OR discord LIKE @q ORDER BY id DESC');
+const listTag = db.prepare('SELECT * FROM tags ORDER BY niveau DESC');
+const getTag = db.prepare('SELECT * FROM tags WHERE id = ?');
+const insertTag = db.prepare('INSERT INTO tags (nom, niveau, icone) VALUES (?, ?, ?)');
 
 app.get('/api/gens', (req, res) => {
   const search = req.query.search;
@@ -54,6 +57,26 @@ app.delete('/api/gens/:id', (req, res) => {
   const result = deleteQqun.run(req.params.id);
   if (result.changes === 0) return res.status(404).json({ error: 'J\'connais pas' });
   res.status(204).end();
+});
+
+app.get('/api/tag', (req, res) => {
+  const search = req.query.search;
+  if (!search) {
+    res.json(listTag.all());
+  }
+});
+
+app.post('/api/tag', (req, res) => {
+  const { nom, niveau, icone } = req.body;
+  if (
+       typeof nom !== 'string'
+    || !nom.trim()
+    || typeof niveau !== 'int'
+  ) {
+    return res.status(400).json({ error: 'Pseudo manquant, ou un des champs non string' });
+  }
+  const result = insertTag.run(nom, niveau, "icon");
+  res.status(201).json(getTag.get(result.lastInsertRowid));
 });
 
 const PORT = process.env.PORT || 3011;

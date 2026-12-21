@@ -1,4 +1,5 @@
-const form = document.getElementById('form');
+const addQqun = document.getElementById('addQqun');
+const addTag = document.getElementById('addTag');
 const list = document.getElementById('list');
 const errorBox = document.getElementById('error');
 const searchInput = document.getElementById('searchInput')
@@ -52,19 +53,34 @@ async function refresh() {
   }));
 }
 
-// action du clique sur "Ajouter"
-form.addEventListener('submit', (event) => {
+// action du clique sur "Ajouter qqun"
+addQqun.addEventListener('submit', (event) => {
   event.preventDefault();
   attempt(async () => {
     await api('/api/gens', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(Object.fromEntries(new FormData(form))),
+      body: JSON.stringify(Object.fromEntries(new FormData(addQqun))),
     });
-    form.reset();
+    addQqun.reset();
     await refresh();
   });
 });
+
+// action du clique sur "Ajouter un tag"
+addTag.addEventListener('submit', (event) => {
+  event.preventDefault();
+  attempt(async () => {
+    await api('/api/tag', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(Object.fromEntries(new FormData(addTag))),
+    });
+    addTag.reset();
+    await refresh();
+  });
+});
+
 
 // recherche avec la barre de recherche
 function typingInSeachInput() {

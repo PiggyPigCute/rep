@@ -17,8 +17,8 @@ CREATE TABLE IF NOT EXISTS gens (
 CREATE TABLE IF NOT EXISTS tags (
   id INTEGER PRIMARY KEY,
   nom TEXT NOT NULL,
-  icone TEXT,
-  niveau INTEGER
+  niveau INTEGER NOT NULL,
+  icone TEXT NOT NULL,
 );
 
 CREATE TABLE IF NOT EXISTS liens_gens_tags (
