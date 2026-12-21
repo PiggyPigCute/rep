@@ -20,7 +20,7 @@ const deleteQqun = db.prepare('DELETE FROM gens WHERE id = ?');
 const listGensSearch = db.prepare('SELECT * FROM gens WHERE pseudo LIKE @q OR prenom LIKE @q OR nom LIKE @q OR discord LIKE @q ORDER BY id DESC');
 const listTag = db.prepare('SELECT * FROM tags ORDER BY niveau DESC');
 const getTag = db.prepare('SELECT * FROM tags WHERE id = ?');
-const insertTag = db.prepare('INSERT INTO tags (nom, niveau, icone) VALUES (?, ?, ?)');
+const insertTag = db.prepare('INSERT INTO tags (code, nom, niveau) VALUES (?, ?, ?)');
 
 app.get('/api/gens', (req, res) => {
   const search = req.query.search;
@@ -67,15 +67,14 @@ app.get('/api/tag', (req, res) => {
 });
 
 app.post('/api/tag', (req, res) => {
-  const { nom, niveau, icone } = req.body;
+  const { code, nom=null, niveau, icone } = req.body;
   if (
-       typeof nom !== 'string'
-    || !nom.trim()
-    || typeof niveau !== 'int'
+       typeof code !== 'string'
+    || !code.trim()
   ) {
-    return res.status(400).json({ error: 'Pseudo manquant, ou un des champs non string' });
+    return res.status(400).json({ error: 'Code manquant' });
   }
-  const result = insertTag.run(nom, niveau, "icon");
+  const result = insertTag.run(code, nom ? code : nom, niveau);
   res.status(201).json(getTag.get(result.lastInsertRowid));
 });
 
