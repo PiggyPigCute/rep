@@ -35,8 +35,8 @@ const deleteTag = db.prepare('DELETE FROM tags WHERE id = ?');
 const listLiensGensTags = db.prepare('SELECT * FROM liens_gens_tags');
 const listTagsOfQqun = db.prepare('SELECT * FROM liens_gens_tags WHERE qqun_id = ?');
 const listGensOfTag = db.prepare('SELECT * FROM liens_gens_tags WHERE tag_id = ?');
-const deleteLiensOfQqun = db.prepare('DELETE * FROM liens_gens_tags WHERE qqun_id = ?');
-const deleteLiensOfTag = db.prepare('DELETE * FROM liens_gens_tags WHERE tag_id = ?');
+const deleteLiensOfQqun = db.prepare('DELETE FROM liens_gens_tags WHERE qqun_id = ?');
+const deleteLiensOfTag = db.prepare('DELETE FROM liens_gens_tags WHERE tag_id = ?');
 const insertLienQqunTag = db.prepare('INSERT INTO liens_gens_tags (qqun_id, tag_id) VALUES (?, ?)');
 
 app.get('/api/gens', (req, res) => {
