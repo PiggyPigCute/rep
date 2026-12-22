@@ -187,7 +187,7 @@ function closeAddQqunPopup() {
 }
 
 addQqunPopupTagsSearchBar.addEventListener('input', () => {
-  addQqunPopupTagsSearch = searchInput.value.trim().toLowerCase();
+  addQqunPopupTagsSearch = addQqunPopupTagsSearchBar.value.trim().toLowerCase();
   attempt(async () => {
     await refreshAddQqunPopupTagsList();
   })
