@@ -26,7 +26,7 @@ const getQqun = db.prepare('SELECT * FROM gens WHERE id = ?');
 const insertQqun = db.prepare('INSERT INTO gens (pseudo, prenom, nom, tel, mail, discord, insta, anniv, ville, travail, plus) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
 const deleteQqun = db.prepare('DELETE FROM gens WHERE id = ?');
 const listGensSearch = db.prepare('SELECT * FROM gens WHERE pseudo LIKE @q OR prenom LIKE @q OR nom LIKE @q OR discord LIKE @q ORDER BY id DESC');
-const listTags = db.prepare('SELECT * FROM tags ORDER BY niveau DESC');
+const listTags = db.prepare('SELECT * FROM tags ORDER BY niveau');
 const getTag = db.prepare('SELECT * FROM tags WHERE id = ?');
 const getTagByCode = db.prepare('SELECT id FROM tags WHERE code = ?');
 const insertTag = db.prepare('INSERT INTO tags (code, nom, niveau) VALUES (?, ?, ?)');
