@@ -1,4 +1,5 @@
 const express = require('express');
+const fs = require('fs');
 const path = require('path');
 const db = require('./db');
 const auth = require('./auth');
@@ -12,6 +13,13 @@ app.use(auth); // doit rester avant tout ce qui est à protéger
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
+const iconsDir = path.join(__dirname, 'data', 'icons');
+fs.mkdirSync(iconsDir, { recursive: true });
+
+app.use('/icons', express.static(iconsDir, {
+  setHeaders: (res) => res.set('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; img-src data:"),
+}));
+
 
 const listGens = db.prepare('SELECT * FROM gens ORDER BY id DESC');
 const getGens = db.prepare('SELECT * FROM gens WHERE id = ?');
@@ -20,6 +28,7 @@ const deleteQqun = db.prepare('DELETE FROM gens WHERE id = ?');
 const listGensSearch = db.prepare('SELECT * FROM gens WHERE pseudo LIKE @q OR prenom LIKE @q OR nom LIKE @q OR discord LIKE @q ORDER BY id DESC');
 const listTag = db.prepare('SELECT * FROM tags ORDER BY niveau DESC');
 const getTag = db.prepare('SELECT * FROM tags WHERE id = ?');
+const getTagByCode = db.prepare('SELECT id FROM tags WHERE code = ?');
 const insertTag = db.prepare('INSERT INTO tags (code, nom, niveau) VALUES (?, ?, ?)');
 
 app.get('/api/gens', (req, res) => {
@@ -60,22 +69,39 @@ app.delete('/api/gens/:id', (req, res) => {
 });
 
 app.get('/api/tag', (req, res) => {
-  const search = req.query.search;
-  if (!search) {
-    res.json(listTag.all());
-  }
+  res.json(listTag.all());
+});
+
+const CODE_RE = /^[a-z0-9_-]{1,32}$/;
+
+const createTag = db.transaction((code, nom, niveau, icone) => {
+  const result = insertTag.run(code, nom, niveau);
+  fs.writeFileSync(path.join(iconsDir, `${code}.svg`), icone);
+  return result.lastInsertRowid;
 });
 
 app.post('/api/tag', (req, res) => {
-  const { code, nom=null, niveau, icone } = req.body;
-  if (
-       typeof code !== 'string'
-    || !code.trim()
-  ) {
-    return res.status(400).json({ error: 'Code manquant' });
+  const { nom, niveau, icone } = req.body;
+  const code = typeof req.body.code === 'string' ? req.body.code.trim().toLowerCase() : '';
+
+  if (!CODE_RE.test(code)) {
+    return res.status(400).json({ error: 'Code invalide : doit satisfaire [a-z0-9_-]{1,32}' });
   }
-  const result = insertTag.run(code, nom ? code : nom, niveau);
-  res.status(201).json(getTag.get(result.lastInsertRowid));
+  if (nom != null && typeof nom !== 'string') {
+    return res.status(400).json({ error: 'Nom invalide' });
+  }
+  if (!/^-?\d+$/.test(String(niveau ?? '').trim()) || !Number.isSafeInteger(Number(niveau))) {
+    return res.status(400).json({ error: 'Le niveau doit être un entier' });
+  }
+  if (typeof icone !== 'string' || !/<svg[\s>]/i.test(icone)) {
+    return res.status(400).json({ error: 'L\'icône doit être un fichier SVG' });
+  }
+  if (getTagByCode.get(code)) {
+    return res.status(409).json({ error: `Le code « ${code} » est déjà utilisé` });
+  }
+
+  const id = createTag(code, nom?.trim() || code, Number(niveau), icone);
+  res.status(201).json(getTag.get(id));
 });
 
 const PORT = process.env.PORT || 3011;

@@ -71,10 +71,12 @@ addQqun.addEventListener('submit', (event) => {
 addTag.addEventListener('submit', (event) => {
   event.preventDefault();
   attempt(async () => {
+    const tag = Object.fromEntries(new FormData(addTag));
+    tag.icone = await tag.icone.text(); // svg en texte
     await api('/api/tag', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(Object.fromEntries(new FormData(addTag))),
+      body: JSON.stringify(tag),
     });
     addTag.reset();
     await refresh();
