@@ -80,9 +80,9 @@ app.delete('/api/gens/:id', (req, res) => {
 app.get('/api/tags', (req, res) => {
   const search = req.query.search;
   if (search) {
-    res.json(listTags.all())
-  } else {
     res.json(listTagsSearch.all({ q: search, r: `%${search}%` }));
+  } else {
+    res.json(listTags.all())
   }
 });
 
