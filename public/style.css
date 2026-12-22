@@ -1,6 +1,7 @@
-
 :root {
-  --bg: #080044;
+    --bg: #080044;
+    --fog: #5f55a9af;
+    --delete-red: #cd0000;
 }
 
 .hidden {
@@ -10,7 +11,7 @@
 .popup-bg {
     position: fixed;
     inset: 0;
-    background: rgba(0,0,0,0.45);
+    background: var(--fog);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -20,6 +21,8 @@
     max-width: 500px;
     max-height: 90vh;
     padding: 20px;
+    background: var(--bg);
+    border-radius: 20px;
 }
 
 .tags-list {
@@ -31,10 +34,25 @@
 .tag-bubble {
     padding: 6px;
     border-radius: 999px;
-    border: 2px;
+    border: 2px solid white;
     display: flex;
+    gap: 6px;
 }
 
 .tag-icon {
     width: 12px;
+}
+
+.tag-delete-button:hover {
+    color: var(--bg);
+    background: var(--delete-red);
+}
+
+.tag-delete-button {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--delete-red);
+    font-weight: bold;
+    border-radius: 999px;
 }

@@ -69,10 +69,10 @@ async function refreshTagsPopupList() {
 
     const name = document.createElement('div');
     name.classList.add('tag-name');
-    name.textContent = tag.name;
+    name.textContent = tag.nom;
 
     const button = document.createElement('button');
-    name.classList.add('tag-delete-button');
+    button.classList.add('tag-delete-button');
     button.textContent = "×";
     button.addEventListener('click', () => {
       attempt(async () => {
