@@ -104,7 +104,7 @@ async function refreshAddQqunPopupTagsSearchList() {
     addQqunPopupEmptySearchList();
   } else {
     const tags = await api('/api/tags?search=' + encodeURIComponent(addQqunPopupTagsSearch));
-    if (!tags) {
+    if (tags.length === 0) {
       addQqunPopupEmptySearchList();
     } else {
       addQqunPopupTagsSearchHead = {
@@ -189,7 +189,7 @@ function closeAddQqunPopup() {
 addQqunPopupTagsSearchBar.addEventListener('input', () => {
   addQqunPopupTagsSearch = addQqunPopupTagsSearchBar.value.trim().toLowerCase();
   attempt(async () => {
-    await refreshAddQqunPopupTagsList();
+    await refreshAddQqunPopupTagsSearchList();
   })
 })
 
@@ -199,14 +199,18 @@ function addQqunPopupEmptySearchList() {
 }
 
 function addQqunPopupAddTag(id, code, nom) {
-  addQqunPopupCurrentTagsList.append({ id: id, code: code, nom: nom });
+  if (!addQqunPopupCurrentTagsList.some((tag) => tag.id === id)) {
+    addQqunPopupCurrentTagsList.push({ id: id, code: code, nom: nom });
+  }
   addQqunPopupTagsSearchBar.value = '';
   addQqunPopupTagsSearch = '';
   addQqunPopupEmptySearchList();
+  refreshAddQqunPopupTagsList();
 }
 
 addQqunPopupTagsSearchBar.onkeydown = (e) => {
   if (e.key === 'Enter') {
+    e.preventDefault();
     if (addQqunPopupTagsSearchHead !== null) {
       addQqunPopupAddTag(
         addQqunPopupTagsSearchHead.id,
@@ -225,7 +229,7 @@ addQqunPopupForm.addEventListener('submit', (event) => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(Object.fromEntries(new FormData(addQqunPopupForm))),
     });
-    addQqunPopupCurrentTagsList.forEach(async (tag) => {
+    for (const tag of addQqunPopupCurrentTagsList) {
       await api('/api/liens-gens-tags', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -234,8 +238,10 @@ addQqunPopupForm.addEventListener('submit', (event) => {
           tag_id: tag.id
         })
       });
-    })
+    }
     addQqunPopupForm.reset();
+    addQqunPopupCurrentTagsList = [];
+    refreshAddQqunPopupTagsList();
     closeAddQqunPopup();
     await refreshMainList();
   });

@@ -71,9 +71,9 @@ app.post('/api/gens', (req, res) => {
 });
 
 app.delete('/api/gens/:id', (req, res) => {
+  deleteLiensOfQqun.run(req.params.id);
   const result = deleteQqun.run(req.params.id);
   if (result.changes === 0) return res.status(404).json({ error: 'J\'connais pas' });
-  deleteLiensOfQqun.run(req.params.id);
   res.status(204).end();
 });
 
@@ -119,9 +119,9 @@ app.post('/api/tags', (req, res) => {
 });
 
 app.delete('/api/tags/:id', (req, res) => {
+  deleteLiensOfTag.run(req.params.id);
   const result = deleteTag.run(req.params.id);
   if (result.changes === 0) return res.status(404).json({ error: 'J\'connais pas ce tag' });
-  deleteLiensOfTag.run(req.params.id);
   res.status(204).end();
 });
 
@@ -142,7 +142,7 @@ app.get('/api/liens-gens-tags', (req, res) => {
 app.post('/api/liens-gens-tags', (req, res) => {
   const { qqun_id, tag_id } = req.body;
   insertLienQqunTag.run(qqun_id, tag_id);
-  res.status(201).json(getQqun.get(result.lastInsertRowid));
+  res.status(201).json({ qqun_id, tag_id });
 });
 
 
