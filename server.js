@@ -32,7 +32,7 @@ const getTag = db.prepare('SELECT * FROM tags WHERE id = ?');
 const getTagByCode = db.prepare('SELECT id FROM tags WHERE code = ?');
 const insertTag = db.prepare('INSERT INTO tags (code, nom, niveau) VALUES (?, ?, ?)');
 const deleteTag = db.prepare('DELETE FROM tags WHERE id = ?');
-const listLiensGensTags = db.prepare('SELECT * FROM liens_gens_tags ORDER BY id ASC');
+const listLiensGensTags = db.prepare('SELECT * FROM liens_gens_tags');
 const listTagsOfQqun = db.prepare('SELECT * FROM liens_gens_tags WHERE qqun_id = ?');
 const listGensOfTag = db.prepare('SELECT * FROM liens_gens_tags WHERE tag_id = ?');
 const deleteLiensOfQqun = db.prepare('DELETE * FROM liens_gens_tags WHERE qqun_id = ?');
