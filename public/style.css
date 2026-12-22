@@ -47,7 +47,8 @@ body{
 }
 
 .tag-icon {
-    width: 12px;
+    width: 22px;
+    height: 22px;
 }
 
 .tag-delete-button:hover {

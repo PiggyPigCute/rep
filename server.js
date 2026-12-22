@@ -13,7 +13,7 @@ app.use(auth); // doit rester avant tout ce qui est à protéger
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
-const iconsDir = path.join(__dirname, 'data', 'icons');
+const iconsDir = path.join(__dirname, 'public', 'icons');
 fs.mkdirSync(iconsDir, { recursive: true });
 
 app.use('/icons', express.static(iconsDir, {

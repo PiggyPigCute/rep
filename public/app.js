@@ -64,7 +64,7 @@ async function refreshTagsPopupList() {
     bubble.classList.add('tag-bubble');
 
     const icon = document.createElement('img');
-    icon.src = `/data/icons/${tag.code}.svg`;
+    icon.src = `/icons/${tag.code}.svg`;
     icon.classList.add('tag-icon');
 
     const name = document.createElement('div');
