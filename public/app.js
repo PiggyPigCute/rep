@@ -1,8 +1,12 @@
 const addQqun = document.getElementById('addQqun');
-const addTag = document.getElementById('addTag');
-const list = document.getElementById('list');
+const openTagsPopup = document.getElementById('openTagsPopup');
+const mainList = document.getElementById('mainList');
 const errorBox = document.getElementById('error');
-const searchInput = document.getElementById('searchInput')
+const searchInput = document.getElementById('searchInput');
+const tagsPopupBG = document.getElementById('tagsPopupBG');
+const tagsPopupAdd = document.getElementById('tagsPopupAdd');
+const tagsPopupList = document.getElementById('tagsPopupList');
+const tagsPopupClose = document.getElementById('tagsPopupClose');
 
 var search = "";
 
@@ -28,9 +32,9 @@ async function attempt(action) {
 }
 
 // met à jour la liste
-async function refresh() {
+async function refreshMainList() {
   const gens = await api('/api/gens?search=' + encodeURIComponent(search));
-  list.replaceChildren(...gens.map((qqun) => {
+  mainList.replaceChildren(...gens.map((qqun) => {
     const li = document.createElement('li');
 
     li.textContent = qqun.pseudo + " : " + [
@@ -45,13 +49,45 @@ async function refresh() {
     button.textContent = 'Supprimer';
     button.addEventListener('click', () => attempt(async () => {
       await api(`/api/gens/${qqun.id}`, { method: 'DELETE' });
-      await refresh();
+      await refreshMainList();
     }));
 
     li.append(button);
     return li;
   }));
 }
+
+async function refreshTagsPopupList() {
+  const tags = await api('/api/tags')
+  tagsPopupList.replaceChildren(...tags.map((tag) => {
+    const bubble = document.createElement('div');
+    bubble.classList.add('tag-bubble');
+
+    const icon = document.createElement('img');
+    icon.src = `/data/icons/${tag.code}.svg`;
+    icon.classList.add('tag-icon');
+
+    const name = document.createElement('div');
+    name.classList.add('tag-name');
+    name.textContent = tag.name;
+
+    const button = document.createElement('button');
+    name.classList.add('tag-delete-button');
+    button.textContent = "×";
+    button.addEventListener('click', () => {
+      attempt(async () => {
+        await api(`/api/tags/${tag.id}`, { method: 'DELETE' });
+        await refreshTagsPopupList();
+      });
+    });
+    
+    bubble.append(icon);
+    bubble.append(name);
+    bubble.append(button);
+    return bubble;
+  }))
+}
+
 
 // action du clique sur "Ajouter qqun"
 addQqun.addEventListener('submit', (event) => {
@@ -63,36 +99,44 @@ addQqun.addEventListener('submit', (event) => {
       body: JSON.stringify(Object.fromEntries(new FormData(addQqun))),
     });
     addQqun.reset();
-    await refresh();
+    await refreshMainList();
   });
 });
 
+// recherche avec la barre de recherche
+searchInput.addEventListener('input', () => {
+  attempt(async () => {
+    search = searchInput.value.trim().toLowerCase();
+    await refreshMainList();
+  })
+});
+
+// ouvrir et fermer tagsPopup
+openTagsPopup.addEventListener('click', () => {
+  tagsPopupBG.classList.remove("hidden");
+  attempt(async () => {
+    await refreshTagsPopupList();
+  })
+})
+tagsPopupClose.addEventListener('click', () => {
+  tagsPopupBG.classList.add("hidden");
+})
+
 // action du clique sur "Ajouter un tag"
-addTag.addEventListener('submit', (event) => {
+tagsPopupAdd.addEventListener('submit', (event) => {
   event.preventDefault();
   attempt(async () => {
-    const tag = Object.fromEntries(new FormData(addTag));
+    const tag = Object.fromEntries(new FormData(tagsPopupAdd));
     tag.icone = await tag.icone.text(); // svg en texte
-    await api('/api/tag', {
+    await api('/api/tags', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(tag),
     });
-    addTag.reset();
-    await refresh();
+    tagsPopupAdd.reset();
+    await refreshTagsPopupList();
   });
 });
-
-
-// recherche avec la barre de recherche
-function typingInSeachInput() {
-  attempt(async () => {
-    search = searchInput.value.trim().toLowerCase();
-    await refresh();
-  })
-}
-searchInput.addEventListener('input', typingInSeachInput);
-
 
 
 function applySearch() {
@@ -105,4 +149,4 @@ function applySearch() {
   render(ranked.map(r => r.entry));
 }
 
-attempt(refresh);
+attempt(refreshMainList);

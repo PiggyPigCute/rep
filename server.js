@@ -22,14 +22,15 @@ app.use('/icons', express.static(iconsDir, {
 
 
 const listGens = db.prepare('SELECT * FROM gens ORDER BY id DESC');
-const getGens = db.prepare('SELECT * FROM gens WHERE id = ?');
+const getQqun = db.prepare('SELECT * FROM gens WHERE id = ?');
 const insertQqun = db.prepare('INSERT INTO gens (pseudo, prenom, nom, tel, mail, discord, insta, anniv, ville, travail, plus) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
 const deleteQqun = db.prepare('DELETE FROM gens WHERE id = ?');
 const listGensSearch = db.prepare('SELECT * FROM gens WHERE pseudo LIKE @q OR prenom LIKE @q OR nom LIKE @q OR discord LIKE @q ORDER BY id DESC');
-const listTag = db.prepare('SELECT * FROM tags ORDER BY niveau DESC');
+const listTags = db.prepare('SELECT * FROM tags ORDER BY niveau DESC');
 const getTag = db.prepare('SELECT * FROM tags WHERE id = ?');
 const getTagByCode = db.prepare('SELECT id FROM tags WHERE code = ?');
 const insertTag = db.prepare('INSERT INTO tags (code, nom, niveau) VALUES (?, ?, ?)');
+const deleteTag = db.prepare('DELETE FROM tags WHERE id = ?');
 
 app.get('/api/gens', (req, res) => {
   const search = req.query.search;
@@ -59,7 +60,7 @@ app.post('/api/gens', (req, res) => {
     return res.status(400).json({ error: 'Pseudo manquant, ou un des champs non string' });
   }
   const result = insertQqun.run(pseudo.trim(), prenom?.trim() || null, nom?.trim() || null, tel?.trim() || null, mail?.trim() || null, discord?.trim() || null, insta?.trim() || null, anniv?.trim() || null, ville?.trim() || null, travail?.trim() || null, plus?.trim() || null);
-  res.status(201).json(getGens.get(result.lastInsertRowid));
+  res.status(201).json(getQqun.get(result.lastInsertRowid));
 });
 
 app.delete('/api/gens/:id', (req, res) => {
@@ -68,8 +69,8 @@ app.delete('/api/gens/:id', (req, res) => {
   res.status(204).end();
 });
 
-app.get('/api/tag', (req, res) => {
-  res.json(listTag.all());
+app.get('/api/tags', (req, res) => {
+  res.json(listTags.all());
 });
 
 const CODE_RE = /^[a-z0-9_-]{1,32}$/;
@@ -80,7 +81,7 @@ const createTag = db.transaction((code, nom, niveau, icone) => {
   return result.lastInsertRowid;
 });
 
-app.post('/api/tag', (req, res) => {
+app.post('/api/tags', (req, res) => {
   const { nom, niveau, icone } = req.body;
   const code = typeof req.body.code === 'string' ? req.body.code.trim().toLowerCase() : '';
 
@@ -102,6 +103,12 @@ app.post('/api/tag', (req, res) => {
 
   const id = createTag(code, nom?.trim() || code, Number(niveau), icone);
   res.status(201).json(getTag.get(id));
+});
+
+app.delete('/api/tags/:id', (req, res) => {
+  const result = deleteTag.run(req.params.id);
+  if (result.changes === 0) return res.status(404).json({ error: 'J\'connais pas ce tag' });
+  res.status(204).end();
 });
 
 const PORT = process.env.PORT || 3011;

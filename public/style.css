@@ -1,0 +1,40 @@
+
+:root {
+  --bg: #080044;
+}
+
+.hidden {
+    display: none;
+}
+
+.popup-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.popup {
+    max-width: 500px;
+    max-height: 90vh;
+    padding: 20px;
+}
+
+.tags-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.tag-bubble {
+    padding: 6px;
+    border-radius: 999px;
+    border: 2px;
+    display: flex;
+}
+
+.tag-icon {
+    width: 12px;
+}

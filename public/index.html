@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="style.css">
   <title>rep</title>
 </head>
 <body>
@@ -27,19 +28,28 @@
     <button>Ajouter qqun</button>
   </form>
 
-  <form id="addTag">
-    <input name="code" placeholder="code" aria-label="code" required>
-    <input name="nom" placeholder="Nom" aria-label="nom">
-    <input name="niveau" type="number" step="1" placeholder="Niveau" aria-label="niveau" required>
-    <input name="icone" type="file" accept="image/svg+xml, .svg" aria-label="icône" required>
-    <button>Ajouter un tag</button>
-  </form>
+  <button id="openTagsPopup">Gérer les tags</button>
 
   <p id="error" role="alert"></p>
 
   <input type="text" id="searchInput" class="search-bar" placeholder="Recherche...">
 
-  <ul id="list"></ul>
+  <ul id="mainList"></ul>
+
+  <div id="tagsPopupBG" class="popup-bg hidden">
+    <div class="popup">
+      <h2 class="popup-title">Tags</h2>
+      <div id="tagsPopupList" class="tags-list"></div>
+      <form id="tagsPopupAdd">
+        <input name="code" placeholder="code" aria-label="code" required>
+        <input name="nom" placeholder="Nom" aria-label="nom">
+        <input name="niveau" type="number" step="1" placeholder="Niveau" aria-label="niveau" required>
+        <input name="icone" type="file" accept="image/svg+xml, .svg" aria-label="icône" required>
+        <button>Ajouter un tag</button>
+      </form>
+      <button id="tagsPopupClose">Fermer</button>
+    </div>
+  </div>
 
   <script src="app.js"></script>
 </body>
