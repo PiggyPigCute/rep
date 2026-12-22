@@ -1,5 +1,6 @@
 :root {
     --bg: #080044;
+    --bg-light: #1a0c83;
     --text: #f8efa2;
     --fog: #5f55a9af;
     --delete-red: #cd0000;
@@ -44,6 +45,14 @@ body{
     border: 2px solid white;
     display: flex;
     gap: 6px;
+}
+
+.tag-bubble-search {
+    cursor: pointer;
+}
+
+.tag-bubble-search:hover {
+    background: var(--bg-light);
 }
 
 .tag-icon {

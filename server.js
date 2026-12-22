@@ -21,16 +21,23 @@ app.use('/icons', express.static(iconsDir, {
 }));
 
 
-const listGens = db.prepare('SELECT * FROM gens ORDER BY id DESC');
+const listGens = db.prepare('SELECT * FROM gens ORDER BY pseudo ASC');
+const listGensSearch = db.prepare('SELECT * FROM gens WHERE pseudo LIKE @q OR prenom LIKE @q OR nom LIKE @q OR discord LIKE @q ORDER BY id DESC');
 const getQqun = db.prepare('SELECT * FROM gens WHERE id = ?');
 const insertQqun = db.prepare('INSERT INTO gens (pseudo, prenom, nom, tel, mail, discord, insta, anniv, ville, travail, plus) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
 const deleteQqun = db.prepare('DELETE FROM gens WHERE id = ?');
-const listGensSearch = db.prepare('SELECT * FROM gens WHERE pseudo LIKE @q OR prenom LIKE @q OR nom LIKE @q OR discord LIKE @q ORDER BY id DESC');
-const listTags = db.prepare('SELECT * FROM tags ORDER BY niveau');
+const listTags = db.prepare('SELECT * FROM tags ORDER BY niveau ASC');
+const listTagsSearch = db.prepare('SELECT * FROM tags WHERE code LIKE @r OR nom LIKE @r ORDER BY CASE WHEN code = @q OR nom = @q THEN 0 ELSE 1 END, niveau ASC, id ASC');
 const getTag = db.prepare('SELECT * FROM tags WHERE id = ?');
 const getTagByCode = db.prepare('SELECT id FROM tags WHERE code = ?');
 const insertTag = db.prepare('INSERT INTO tags (code, nom, niveau) VALUES (?, ?, ?)');
 const deleteTag = db.prepare('DELETE FROM tags WHERE id = ?');
+const listLiensGensTags = db.prepare('SELECT * FROM liens_gens_tags ORDER BY id ASC');
+const listTagsOfQqun = db.prepare('SELECT * FROM liens_gens_tags WHERE qqun_id = ?');
+const listGensOfTag = db.prepare('SELECT * FROM liens_gens_tags WHERE tag_id = ?');
+const deleteLiensOfQqun = db.prepare('DELETE * FROM liens_gens_tags WHERE qqun_id = ?');
+const deleteLiensOfTag = db.prepare('DELETE * FROM liens_gens_tags WHERE tag_id = ?');
+const insertLienQqunTag = db.prepare('INSERT INTO liens_gens_tags (qqun_id, tag_id) VALUES (?, ?)');
 
 app.get('/api/gens', (req, res) => {
   const search = req.query.search;
@@ -66,11 +73,17 @@ app.post('/api/gens', (req, res) => {
 app.delete('/api/gens/:id', (req, res) => {
   const result = deleteQqun.run(req.params.id);
   if (result.changes === 0) return res.status(404).json({ error: 'J\'connais pas' });
+  deleteLiensOfQqun.run(req.params.id);
   res.status(204).end();
 });
 
 app.get('/api/tags', (req, res) => {
-  res.json(listTags.all());
+  const search = req.query.search;
+  if (search) {
+    res.json(listTags.all())
+  } else {
+    res.json(listTagsSearch.all({ q: search, r: `%${search}%` }));
+  }
 });
 
 const CODE_RE = /^[a-z0-9_-]{1,32}$/;
@@ -108,8 +121,30 @@ app.post('/api/tags', (req, res) => {
 app.delete('/api/tags/:id', (req, res) => {
   const result = deleteTag.run(req.params.id);
   if (result.changes === 0) return res.status(404).json({ error: 'J\'connais pas ce tag' });
+  deleteLiensOfTag.run(req.params.id);
   res.status(204).end();
 });
+
+app.get('/api/liens-gens-tags', (req, res) => {
+  const qqun_id = req.query.qqun_id;
+  const tag_id = req.query.tag_id;
+  if (qqun_id) {
+    res.json(listTagsOfQqun.all(qqun_id))
+  } else {
+    if (tag_id) {
+      res.json(listGensOfTag.all(tag_id))
+    } else {
+      res.json(listLiensGensTags.all());
+    }
+  }
+});
+
+app.post('/api/liens-gens-tags', (req, res) => {
+  const { qqun_id, tag_id } = req.body;
+  insertLienQqunTag.run(qqun_id, tag_id);
+  res.status(201).json(getQqun.get(result.lastInsertRowid));
+});
+
 
 const PORT = process.env.PORT || 3011;
 app.listen(PORT, () => {
