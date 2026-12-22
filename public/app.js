@@ -1,4 +1,4 @@
-const openAddQqunPopup = document.getElementById('openaAddQqunPopup');
+const openAddQqunPopup = document.getElementById('openAddQqunPopup');
 const openTagsPopup = document.getElementById('openTagsPopup');
 const mainList = document.getElementById('mainList');
 const errorBox = document.getElementById('error');
