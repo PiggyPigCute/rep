@@ -1,8 +1,12 @@
-const addQqun = document.getElementById('addQqun');
+const openAddQqunPopup = document.getElementById('openaAddQqunPopup');
 const openTagsPopup = document.getElementById('openTagsPopup');
 const mainList = document.getElementById('mainList');
 const errorBox = document.getElementById('error');
 const searchInput = document.getElementById('searchInput');
+const addQqunPopupBG = document.getElementById('addQqunPopupBG');
+const addQqunPopupForm = document.getElementById('addQqunPopupForm');
+const addQqunPopupAdd = document.getElementById('addQqunPopupAdd');
+const addQqunPopupClose = document.getElementById('addQqunPopupClose');
 const tagsPopupBG = document.getElementById('tagsPopupBG');
 const tagsPopupAdd = document.getElementById('tagsPopupAdd');
 const tagsPopupList = document.getElementById('tagsPopupList');
@@ -88,21 +92,6 @@ async function refreshTagsPopupList() {
   }))
 }
 
-
-// action du clique sur "Ajouter qqun"
-addQqun.addEventListener('submit', (event) => {
-  event.preventDefault();
-  attempt(async () => {
-    await api('/api/gens', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(Object.fromEntries(new FormData(addQqun))),
-    });
-    addQqun.reset();
-    await refreshMainList();
-  });
-});
-
 // recherche avec la barre de recherche
 searchInput.addEventListener('input', () => {
   attempt(async () => {
@@ -110,6 +99,37 @@ searchInput.addEventListener('input', () => {
     await refreshMainList();
   })
 });
+
+
+// Le popup ajouter qqun
+
+openAddQqunPopup.addEventListener('click', () => {
+  addQqunPopupBG.classList.remove("hidden");
+})
+
+function closeAddQqunPopup() {
+  addQqunPopupBG.classList.add("hidden")
+}
+
+addQqunPopupForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  attempt(async () => {
+    await api('/api/gens', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(Object.fromEntries(new FormData(addQqunPopupForm))),
+    });
+    addQqunPopupForm.reset();
+    closeAddQqunPopup();
+    await refreshMainList();
+  });
+});
+
+addQqunPopupClose.addEventListener('click', closeAddQqunPopup);
+
+
+
+// le popup des tags
 
 // ouvrir et fermer tagsPopup
 openTagsPopup.addEventListener('click', () => {
@@ -137,16 +157,5 @@ tagsPopupAdd.addEventListener('submit', (event) => {
     await refreshTagsPopupList();
   });
 });
-
-
-function applySearch() {
-  const q = searchInput.value.trim().toLowerCase();
-  if (!q) return render(entries);
-  const ranked = entries
-    .map(entry => ({ entry, rank: matchRank(entry, q) }))
-    .filter(r => r.rank !== -1)
-    .sort((a, b) => a.rank - b.rank);
-  render(ranked.map(r => r.entry));
-}
 
 attempt(refreshMainList);

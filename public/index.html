@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="stylesheet" href="style.css">
   <title>rep</title>
 </head>
+
 <body>
   <h1>rep</h1>
 
@@ -13,21 +15,7 @@
     <button>Se déconnecter</button>
   </form>
 
-  <form id="addQqun">
-    <input name="pseudo" placeholder="Pseudo" aria-label="pseudo" required>
-    <input name="prenom" placeholder="Prénom" aria-label="prenom">
-    <input name="nom" placeholder="Nom" aria-label="nom">
-    <input name="tel" placeholder="Tel" aria-label="tel">
-    <input name="mail" placeholder="Mail" aria-label="mail">
-    <input name="discord" placeholder="Discord" aria-label="discord">
-    <input name="insta" placeholder="Insta" aria-label="insta">
-    <input name="anniv" placeholder="Anniv" aria-label="anniv">
-    <input name="ville" placeholder="Ville" aria-label="ville">
-    <input name="travail" placeholder="Travail" aria-label="travail">
-    <input name="plus" placeholder="+" aria-label="plus">
-    <button>Ajouter qqun</button>
-  </form>
-
+  <button id="openAddQqunPopup">Ajouter qqun</button>
   <button id="openTagsPopup">Gérer les tags</button>
 
   <p id="error" role="alert"></p>
@@ -35,6 +23,27 @@
   <input type="text" id="searchInput" class="search-bar" placeholder="Recherche...">
 
   <ul id="mainList"></ul>
+
+  <div id="addQqunPopupBG" class="popup-bg hidden">
+    <div class="popup">
+      <h2 class="popup-title">Ajouter Qqun</h2>
+      <form id="addQqunPopupForm">
+        <input name="pseudo" placeholder="Pseudo" aria-label="pseudo" required>
+        <input name="prenom" placeholder="Prénom" aria-label="prenom">
+        <input name="nom" placeholder="Nom" aria-label="nom">
+        <input name="tel" placeholder="Tel" aria-label="tel">
+        <input name="mail" placeholder="Mail" aria-label="mail">
+        <input name="discord" placeholder="Discord" aria-label="discord">
+        <input name="insta" placeholder="Insta" aria-label="insta">
+        <input name="anniv" placeholder="Anniv" aria-label="anniv">
+        <input name="ville" placeholder="Ville" aria-label="ville">
+        <input name="travail" placeholder="Travail" aria-label="travail">
+        <input name="plus" placeholder="+" aria-label="plus">
+        <button>Ajouter qqun</button>
+      </form>
+      <button id="addQqunPopupClose">Fermer</button>
+    </div>
+  </div>
 
   <div id="tagsPopupBG" class="popup-bg hidden">
     <div class="popup">
@@ -53,4 +62,5 @@
 
   <script src="app.js"></script>
 </body>
+
 </html>
